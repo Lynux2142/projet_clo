@@ -6,14 +6,14 @@ fn shuffle_text(text: &str) -> String {
 
     text.split('\n')
         .map(|line| {
-            let mut letters: Vec<char> = line.chars().filter(|c| c.is_alphabetic()).collect();
+            let mut letters: Vec<char> = line.chars().filter(|c| c.is_alphanumeric()).collect();
 
             letters.shuffle(&mut rng);
 
             let mut letter_iter = letters.into_iter();
             line.chars()
                 .map(|c| {
-                    if c.is_alphabetic() {
+                    if c.is_alphanumeric() {
                         letter_iter.next().unwrap_or(c)
                     } else {
                         c
