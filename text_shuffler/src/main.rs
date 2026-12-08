@@ -68,17 +68,17 @@ impl eframe::App for TextShufflerApp {
             ui.add_space(6.0);
 
             ui.horizontal(|ui| {
-                let shuffle_width = 120.0;
+                let shuffle_text_width = 120.0;
+                let shuffle_files_width = 120.0;
                 let copy_width = 120.0;
                 let export_width = 120.0;
-                let shuffle_files_width = 120.0;
                 let spacing = ui.spacing().item_spacing.x;
-                let total_width = shuffle_width + spacing + copy_width + spacing + export_width + spacing + shuffle_files_width;
+                let total_width = shuffle_text_width + spacing + shuffle_files_width + spacing + copy_width + spacing + export_width;
                 let offset = ((ui.available_width() - total_width) / 2.0).max(0.0);
                 ui.add_space(offset);
 
                 if ui
-                    .add_sized([shuffle_width, 28.0], egui::Button::new("Shuffle Text"))
+                    .add_sized([shuffle_text_width, 28.0], egui::Button::new("Shuffle Text"))
                     .clicked()
                 {
                     self.output = shuffle_text(&self.input);
