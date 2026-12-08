@@ -86,25 +86,6 @@ impl eframe::App for TextShufflerApp {
                     self.exported = false;
                 }
 
-                let copy_label = if self.copied { "Copied!" } else { "Copy Output" };
-                if ui
-                    .add_sized([copy_width, 28.0], egui::Button::new(copy_label))
-                    .clicked()
-                {
-                    ui.ctx().copy_text(self.output.clone());
-                    self.copied = true;
-                }
-
-                let export_label = if self.exported { "Exported!" } else { "Export Output" };
-                if ui.add_sized([export_width, 28.0], egui::Button::new(export_label))
-                    .clicked()
-                {
-                    let export_path = std::path::Path::new("export.csv");
-                    let mut file = std::fs::File::create(export_path).expect("Failed to create file");
-                    writeln!(file, "{}", self.output).expect("Failed to write to file");
-                    self.exported = true;
-                }
-
                 if ui.add_sized([shuffle_files_width, 28.0], egui::Button::new("Shuffle Files"))
                     .clicked()
                 {
@@ -133,6 +114,25 @@ impl eframe::App for TextShufflerApp {
                             }
                         }
                     }
+                }
+
+                let copy_label = if self.copied { "Copied!" } else { "Copy Output" };
+                if ui
+                    .add_sized([copy_width, 28.0], egui::Button::new(copy_label))
+                    .clicked()
+                {
+                    ui.ctx().copy_text(self.output.clone());
+                    self.copied = true;
+                }
+
+                let export_label = if self.exported { "Exported!" } else { "Export Output" };
+                if ui.add_sized([export_width, 28.0], egui::Button::new(export_label))
+                    .clicked()
+                {
+                    let export_path = std::path::Path::new("export.csv");
+                    let mut file = std::fs::File::create(export_path).expect("Failed to create file");
+                    writeln!(file, "{}", self.output).expect("Failed to write to file");
+                    self.exported = true;
                 }
             });
         });
