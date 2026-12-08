@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 eframe = "0.37.0"
 rand = "0.10.4"
+rfd = "0.18.0"

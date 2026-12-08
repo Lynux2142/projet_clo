@@ -1,3 +1,4 @@
+use std::io::Write;
 use eframe::egui;
 use rand::seq::SliceRandom;
 
@@ -30,6 +31,7 @@ struct TextShufflerApp {
     input: String,
     output: String,
     copied: bool,
+    exported: bool,
 }
 
 impl eframe::App for TextShufflerApp {
@@ -68,8 +70,10 @@ impl eframe::App for TextShufflerApp {
             ui.horizontal(|ui| {
                 let shuffle_width = 120.0;
                 let copy_width = 120.0;
+                let export_width = 120.0;
+                let shuffle_files_width = 120.0;
                 let spacing = ui.spacing().item_spacing.x;
-                let total_width = shuffle_width + spacing + copy_width;
+                let total_width = shuffle_width + spacing + copy_width + spacing + export_width + spacing + shuffle_files_width;
                 let offset = ((ui.available_width() - total_width) / 2.0).max(0.0);
                 ui.add_space(offset);
 
@@ -79,6 +83,7 @@ impl eframe::App for TextShufflerApp {
                 {
                     self.output = shuffle_text(&self.input);
                     self.copied = false;
+                    self.exported = false;
                 }
 
                 let copy_label = if self.copied { "Copied!" } else { "Copy Output" };
@@ -88,6 +93,46 @@ impl eframe::App for TextShufflerApp {
                 {
                     ui.ctx().copy_text(self.output.clone());
                     self.copied = true;
+                }
+
+                let export_label = if self.exported { "Exported!" } else { "Export Output" };
+                if ui.add_sized([export_width, 28.0], egui::Button::new(export_label))
+                    .clicked()
+                {
+                    let export_path = std::path::Path::new("export.csv");
+                    let mut file = std::fs::File::create(export_path).expect("Failed to create file");
+                    writeln!(file, "{}", self.output).expect("Failed to write to file");
+                    self.exported = true;
+                }
+
+                if ui.add_sized([shuffle_files_width, 28.0], egui::Button::new("Shuffle Files"))
+                    .clicked()
+                {
+                    let file_dialog = rfd::FileDialog::new()
+                        .set_directory(".")
+                        .pick_files();
+
+                    if let Some(files) = file_dialog {
+                        let export_dir = std::path::Path::new("./export");
+                        if !export_dir.exists() {
+                            std::fs::create_dir(export_dir).expect("Failed to create export directory");
+                        }
+                        for file_path in files {
+                            if let Ok(content) = std::fs::read_to_string(&file_path) {
+                                let shuffled_content = shuffle_text(&content);
+                                let output_filename = file_path
+                                    .file_name()
+                                    .unwrap_or_default()
+                                    .to_string_lossy()
+                                    .to_string();
+                                let output_path = export_dir.join(output_filename).with_extension("csv");
+                                let mut output_file = std::fs::File::create(&output_path)
+                                    .expect("Failed to create output file");
+                                writeln!(output_file, "{}", shuffled_content)
+                                    .expect("Failed to write to output file");
+                            }
+                        }
+                    }
                 }
             });
         });
