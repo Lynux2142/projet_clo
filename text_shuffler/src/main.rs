@@ -101,11 +101,16 @@ impl eframe::App for TextShufflerApp {
                         for file_path in files {
                             if let Ok(content) = std::fs::read_to_string(&file_path) {
                                 let shuffled_content = shuffle_text(&content);
-                                let output_filename = file_path
+                                let output_filename = format!(
+                                    "{}_shuffled",
+                                    file_path
+                                    .with_extension("")
                                     .file_name()
                                     .unwrap_or_default()
                                     .to_string_lossy()
-                                    .to_string();
+                                    .to_string()
+                                );
+                                println!("BONJOUR: {}", output_filename.to_string());
                                 let output_path = export_dir.join(output_filename).with_extension("csv");
                                 let mut output_file = std::fs::File::create(&output_path)
                                     .expect("Failed to create output file");
